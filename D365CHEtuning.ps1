@@ -53,6 +53,8 @@ if ($updateReg) {
     start-sleep -s 6
     Restart-Computer -force
 }
+#add scheduled task to autoupdate windows when user login
+Register-ScheduledTask -TaskName "AutoUpdateOnLogon" -Trigger (New-ScheduledTaskTrigger -AtLogOn) -Principal (New-ScheduledTaskPrincipal -UserId "NT AUTHORITY\SYSTEM" -LogonType ServiceAccount -RunLevel Highest) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew) -Action (New-ScheduledTaskAction -Execute "PowerShell.exe" -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"`$s=New-Object -ComObject Microsoft.Update.Session;`$r=`$s.CreateUpdateSearcher().Search('IsInstalled=0 and Type=''Software'' and IsHidden=0');if(`$r.Updates.Count -gt 0){`$c=New-Object -ComObject Microsoft.Update.UpdateColl;foreach(`$u in `$r.Updates){if(-not `$u.EulaAccepted){`$u.AcceptEula()};`$c.Add(`$u)|Out-Null};`$d=`$s.CreateUpdateDownloader();`$d.Updates=`$c;`$d.Download()|Out-Null;`$i=`$s.CreateUpdateInstaller();`$i.Updates=`$c;`$i.Install()|Out-Null}`"")
 
 #Install PowershellGet, Nuget and D365fo.tools
 Write-host "Installing Nuget+++..." -foregroundcolor yellow
