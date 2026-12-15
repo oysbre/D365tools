@@ -1,7 +1,7 @@
 #CHE renew WINRM cert with selfsigned that last 10 years
 # Set DNS name
 $DNSName = $env:COMPUTERNAME
-
+if (!(test-path "c:\temp\cert")){new-item -ItemType Directory "c:\temp\cert" -force}
 # Create Self Signed certificate and store thumbprint
 $CertStore = "Cert:\LocalMachine\My"
 $cert = (New-SelfSignedCertificate -DnsName $DNSName -CertStoreLocation $CertStore -NotAfter (get-date).AddYears(10))
